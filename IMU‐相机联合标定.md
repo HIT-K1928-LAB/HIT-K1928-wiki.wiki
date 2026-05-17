@@ -149,15 +149,15 @@ rosbag record /mavros/imu/data_raw -O orinx_px4_imu.bag
 
     <node pkg="imu_utils_modified" type="imu_an" name="imu_an" output="screen">
         <param name="imu_topic" type="string" value= "/mavros/imu/data_raw"/>
-        <param name="imu_name" type="string" value= "orinx"/>
+        <param name="imu_name" type="string" value= "orin10"/>
         <param name="data_save_path" type="string" value= "$(find imu_utils_modified)/data/"/>
-        <param name="max_time_min" type="int" value= "220"/>
+        <param name="max_time_min" type="int" value= "240"/>
         <param name="max_cluster" type="int" value= "100"/>
     </node>
 
 
-
 </launch>
+
 ```
 
 其中imu_name命名为无人机代号，max_time_min参数表示bag的最大时长，单位是分钟，此值需要小于bag的总时长，否则程序会一直卡住。
@@ -177,24 +177,25 @@ rosbag play -r 200 orinx_px4_imu.bag
 1.准备标定板，采用april四月格，可以通过kalibr程序生成四月格pdf并打印出来
 
 ```bash
-rosrun kalibr kalibr_create_target_pdf --type apriltag --nx 6 --ny 6 --tsize 0.088 --tspace 0.3
+rosrun kalibr kalibr_create_target_pdf --type apriltag --nx 6 --ny 6 --tsize 0.038 --tspace 0.3
 ```
 
 执行完后会在执行的目录生成target.pdf，打印出来即可使用。
 
+<details class="lake-collapse"><summary id="ufbbc3594"><span class="ne-text">使用3D打印机打印标定板</span></summary><p id="u11839e80" class="ne-p"><span class="ne-text">一、先把 PDF 转成 SVG  </span></p><p id="u2ab905c8" class="ne-p"><span class="ne-text"> 推荐用 Inkscape：  </span></p><ol class="ne-ol"><li id="u7489bce4" data-lake-index-type="0"><span class="ne-text">打开 </span><strong><span class="ne-text">Inkscape</span></strong><span class="ne-text">。 </span></li><li id="u3c39d388" data-lake-index-type="0"><span class="ne-text"> 点击： 文件 → 打开</span></li></ol><ol class="ne-ol"><li id="uf92052cb" data-lake-index-type="0"><span class="ne-text"> 选择你的 AprilGrid PDF。 </span></li><li id="u53bf3fa6" data-lake-index-type="0"><span class="ne-text"> PDF 导入时选择第一页。 </span></li><li id="u2ad7b85f" data-lake-index-type="0"><span class="ne-text"> 导入后，按： Ctrl + A</span></li><li id="u8d6066c9" data-lake-index-type="0"><span class="ne-text"> 如果图形是一组对象，右键： 取消组合 / Ungroup</span></li></ol><p id="uff2d36f6" class="ne-p"><span class="ne-text">可以多点几次，直到黑色 tag 能被单独选中。</span></p><ol start="5" class="ne-ol"><li id="u2991e3e1" data-lake-index-type="0"><span class="ne-text"> 设置页面单位为 mm。 </span></li><li id="u38113252" data-lake-index-type="0"><span class="ne-text"> 确认整个黑色图案的有效尺寸。</span></li></ol><ul class="ne-ul"><li id="u08ce88e2" data-lake-index-type="0"><span class="ne-text">按 </span><code class="ne-code"><span class="ne-text">Ctrl + A</span></code><span class="ne-text"> 选中全部。 </span></li><li id="u7c7ef56a" data-lake-index-type="0"><span class="ne-text"> 顶部工具栏找到 </span><code class="ne-code"><span class="ne-text">宽</span></code><span class="ne-text"> 和 </span><code class="ne-code"><span class="ne-text">高</span></code><span class="ne-text">。 </span></li><li id="uc032bc13" data-lake-index-type="0"><span class="ne-text"> 确认单位是 </span><code class="ne-code"><span class="ne-text">mm</span></code><span class="ne-text">。 </span></li><li id="ue4e0759a" data-lake-index-type="0"><span class="ne-text"> 把宽高旁边的小锁图标锁上。 </span></li><li id="udcf18ca1" data-lake-index-type="0"><span class="ne-text"> 在 </span><code class="ne-code"><span class="ne-text">宽</span></code><span class="ne-text"> 里输入：285（如果你用 6×6、38 mm 的方案，有效 AprilGrid 应为： 285 × 285 mm）</span></li></ul><ol start="7" class="ne-ol"><li id="u01483077" data-lake-index-type="0"><span class="ne-text">页面调整到图案大小</span></li></ol><p id="ue89d27c1" class="ne-p"><span class="ne-text">选中全部黑色图案：Ctrl + A</span></p><p id="u151a85a8" class="ne-p"><span class="ne-text">然后打开文档属性：Shift + Ctrl + D</span></p><p id="u6d4c53cb" class="ne-p"><span class="ne-text">找到按钮：调整页面到所选内容</span></p><ol start="8" class="ne-ol"><li id="uaef3a2b9" data-lake-index-type="0"><span class="ne-text">居中</span></li></ol><p id="ua433ecf2" class="ne-p"><span class="ne-text"> 如果页面是 295 × 295 mm，图案是 285 × 285 mm，那么每边留 5 mm。  </span></p><ul class="ne-ul"><li id="ub948791d" data-lake-index-type="0"><span class="ne-text">选中全部黑色图案： Ctrl + A</span></li><li id="u75de9701" data-lake-index-type="0"><span class="ne-text"> 对象 → 组合  </span></li><li id="u8b9f99eb" data-lake-index-type="0"><span class="ne-text">打开对齐面板： 对象 → 对齐和分布</span></li><li id="ub82d08a5" data-lake-index-type="0"><span class="ne-text">在对齐面板里找到： 相对于：</span></li><li id="u23a9df33" data-lake-index-type="0"><span class="ne-text">选择：页面</span></li></ul><ul class="ne-ul"><li id="u6b372fe3" data-lake-index-type="0"><span class="ne-text">点击两个按钮： </span></li></ul><p id="ud32d4462" class="ne-p"><span class="ne-text">水平居中</span></p><p id="u30508d9f" class="ne-p"><span class="ne-text">垂直居中</span></p><ol start="9" class="ne-ol"><li id="u5cd95681" data-lake-index-type="0"><span class="ne-text"> 保存为： 文件 → 另存为 → Plain SVG / 普通 SVG</span></li></ol><p id="u92270a8b" class="ne-p"><span class="ne-text">文件名例如：aprilgrid_6x6_38mm.svg</span></p><p id="ub7feed5c" class="ne-p"><span class="ne-text"></span></p><p id="ue905f748" class="ne-p"><span class="ne-text">二、 在 Bambu Studio 中做白色底板  </span></p><ol class="ne-ol"><li id="uebd8e283" data-lake-index-type="0"><span class="ne-text">打开 </span><strong><span class="ne-text">Bambu Studio</span></strong><span class="ne-text">。 </span></li><li id="u06b65c76" data-lake-index-type="0"><span class="ne-text"> 选择打印机： Bambu Lab H2D</span></li><li id="uaa383885" data-lake-index-type="0"><span class="ne-text"> 添加一个 Cube： Add Primitive → Cube</span></li><li id="ufb804ab6" data-lake-index-type="0"><span class="ne-text"> 设置尺寸： </span></li></ol><p id="u2a24f658" class="ne-p"><span class="ne-text">X = 295 mm</span></p><p id="uf9eefef0" class="ne-p"><span class="ne-text">Y = 295 mm</span></p><p id="ucd17e1a2" class="ne-p"><span class="ne-text">Z = 2.0 mm</span></p><ol start="5" class="ne-ol"><li id="ub00f99e0" data-lake-index-type="0"><span class="ne-text"> 选中底板，设置耗材颜色为： 白色 PLA</span></li></ol><p id="ucf131a59" class="ne-p"><br></p><p id="ufb4c6e7b" class="ne-p"><span class="ne-text">三、 导入 AprilGrid SVG到bambu studio</span></p><p id="uede73f85" class="ne-p"><span class="ne-text"></span></p><p id="ua8cceef4" class="ne-p"><span class="ne-text">四、在bambu studio中添加白色基板</span></p><p id="ua5286f80" class="ne-p"><span class="ne-text"></span></p><p id="u0bbc8e9d" class="ne-p"><span class="ne-text">五、切片打印</span></p><p id="uc5894698" class="ne-p"><span class="ne-text">测量出是：</span></p><p id="ub18bbbf0" class="ne-p"><span class="ne-text">tagSize=0.034244m</span></p><p id="u2557b550" class="ne-p"><span class="ne-text">b=10.217mm</span></p><p id="u4fbac006" class="ne-p"><span class="ne-text">tagSpacing=0.2983588</span></p></details>
 2.创建标定板配置信息文件april_6x6.yaml，内容如下：
 
 ```bash
 target_type: 'aprilgrid' # gridtype   标定板类型
 tagCols: 6               # number of apriltags  大黑快数目
 tagRows: 6               # number of apriltags
-tagSize: 0.0243           # size of apriltag, edge to edge [m]  单位m
+tagSize: 0.038          # size of apriltag, edge to edge [m]  单位m
 tagSpacing: 0.3          # ratio of space between tags to tagSize
 ```
 
 注意tagSize不是生成四月格时指定的0.088m，因为实际打印出来测量结果为0.0243m，相关参数图示说明如下：
 
-<!-- 这是一张图片，ocr 内容为：TAGSIZE ; SPOULE ; TAGPOCING: & ; -->
+<!-- 这是一张图片，ocr 内容为： -->
 ![](https://cdn.nlark.com/yuque/0/2025/png/827790/1737554824895-84902e19-502c-46c4-85dc-69ece33b26ff.png)
 
 3.录制双目数据集，将标定板平整地贴在白色背景的地方，为了减少数据量，需要对图像数据进行降频，使用ros的throttle实现：
@@ -235,6 +236,8 @@ cam-camchain.yaml 以YAML格式储存的标定结果。它可以直接用来作�
 
 1.录制双目和imu的数据集，录制的图像数据集仍然是降频后的，录包采集数据的起始和结束阶段注意别晃动太大，如从桌子上拿起或者放下。如果有这样的动作，在标定阶段应该跳过bag数据集的首尾的数据。采集数据的时候应该给imu各个轴足够的激励，如先依次绕各个轴运动，运动完后来个在空中画8字之类的操作，当然也要注意别运动太剧烈，图像都模糊了。
 
+
+
 ```bash
 rosbag record /camera/infra1/image_rect_raw_downsample /camera/infra2/image_rect_raw_downsample /mavros/imu/data_raw  -O orinx_imu_stereo_downsample_calib.bag
 ```
@@ -271,4 +274,104 @@ report-cam-％BAGNAME％.pdf：以PDF格式报告。包含所有用于文档的�
 results-cam-％BAGNAME％.txt：结果摘要为文本文件。
 
 camchain-％BAGNAME％.yaml：结果为YAML格式。该文件可用作相机imu校准器的输入。
+
+
+
+## 标定结构同步到Vins-Fusion
+### 外参
+\\wsl.localhost\Ubuntu-22.04\home\zhangrun\tools\Calibration-Is-All-You-Need\kalibr\orin_10_v3_calib_res\results-imucam-orinx_imu_stereo_downsample_calib.txt
+
+```bash
+Transformation (cam0):
+-----------------------
+T_ci:  (imu0 to cam0): 
+[[ 0.00852045 -0.99995604 -0.00391508  0.02770411]
+ [ 0.0229631   0.00410985 -0.99972787  0.01948947]
+ [ 0.9997      0.00842823  0.02299711 -0.05175067]
+ [ 0.          0.          0.          1.        ]]
+
+T_ic:  (cam0 to imu0): 
+[[ 0.00852045  0.0229631   0.9997      0.05105155]
+ [-0.99995604  0.00410985  0.00842823  0.02805896]
+ [-0.00391508 -0.99972787  0.02299711  0.02078274]
+ [ 0.          0.          0.          1.        ]]
+
+timeshift cam0 to imu0: [s] (t_imu = t_cam + shift)
+-0.002596592642307161
+
+
+Transformation (cam1):
+-----------------------
+T_ci:  (imu0 to cam1): 
+[[ 0.00905962 -0.9999524  -0.00362097 -0.02222186]
+ [ 0.0254823   0.00385081 -0.99966786  0.01947286]
+ [ 0.99963422  0.00896434  0.02551597 -0.05204311]
+ [ 0.          0.          0.          1.        ]]
+
+T_ic:  (cam1 to imu0): 
+[[ 0.00905962  0.0254823   0.99963422  0.05172918]
+ [-0.9999524   0.00385081  0.00896434 -0.02182925]
+ [-0.00362097 -0.99966786  0.02551597  0.02071386]
+ [ 0.          0.          0.          1.        ]]
+
+timeshift cam1 to imu0: [s] (t_imu = t_cam + shift)
+-0.002675034273277853
+```
+
+要的是cam0 to imu0和cam1 to imu0，填写到Fast-Drone-XI35/src/realflight_modules/VINS-Fusion-gpu/config/fast_drone_250.yaml、
+
+```bash
+body_T_cam0: !!opencv-matrix
+   rows: 4
+   cols: 4
+   dt: d
+   data: [ 0.00852045,  0.0229631,   0.9997,      0.05105155,
+            -0.99995604,  0.00410985,  0.00842823,  0.02805896,
+            -0.00391508, -0.99972787,  0.02299711,  0.02078274,
+            0.          , 0.          , 0.          , 1.        ]
+
+body_T_cam1: !!opencv-matrix
+   rows: 4
+   cols: 4
+   dt: d
+   data: [ 0.00905962,  0.0254823,   0.99963422,  0.05172918,
+            -0.9999524,   0.00385081,  0.00896434, -0.02182925,
+            -0.00362097, -0.99966786,  0.02551597,  0.02071386,
+            0.          , 0.          , 0.          , 1.        ]
+
+td: -0.002596592642307161                           # -0.001 initial value of time offset. unit: s. readed image clock + td = real image clock (IMU clock)
+```
+
+### 内参
+```bash
+cam0
+-----
+  Camera model: pinhole
+  Focal length: [383.7598888764043, 384.8925538781987]       #fx,fy
+  Principal point: [322.8198727696575, 237.94749700020026]   #cx,cy
+  Distortion model: radtan
+  Distortion coefficients: [-0.003006530398038659, -0.0019414681222989217, 0.0008514068817637035, 0.0006444348796559118]   #k1,k2,p1,p2
+  Type: aprilgrid
+  Tags: 
+    Rows: 6
+    Cols: 6
+    Size: 0.034244 [m]
+    Spacing 0.010216998747199998 [m]
+
+cam1
+-----
+  Camera model: pinhole
+  Focal length: [382.9464520416595, 384.09539614429093]			#fx,fy
+  Principal point: [322.5467809298544, 237.6637220880597]		#cx,cy
+  Distortion model: radtan
+  Distortion coefficients: [-0.0016124188794249222, -0.006258620277501587, 0.0006825571185065275, 0.0003767815568973883]		#k1,k2,p1,p2
+  Type: aprilgrid
+  Tags: 
+    Rows: 6
+    Cols: 6
+    Size: 0.034244 [m]
+    Spacing 0.010216998747199998 [m]
+```
+
+填写到/root/Fast-Drone-XI35/src/realflight_modules/VINS-Fusion-gpu/config/left.yaml和/root/Fast-Drone-XI35/src/realflight_modules/VINS-Fusion-gpu/config/right.yaml
 
