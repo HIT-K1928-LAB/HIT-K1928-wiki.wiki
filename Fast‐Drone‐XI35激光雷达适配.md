@@ -50,7 +50,7 @@ sudo make install
 
 
 # fast-lio适配 
-1. 需要标定lidar与imu外参以及时间差，标定算法采用li-init，具体流程参考：[https://github.com/hku-mars/LiDAR_IMU_Init](https://github.com/hku-mars/LiDAR_IMU_Init)orin06的标定结果示例：
+1. 需要标定lidar与imu外参以及时间差，标定算法采用li-init，具体流程参考：[https://github.com/hku-mars/LiDAR_IMU_Init](https://github.com/hku-mars/LiDAR_IMU_Init)，orin06的标定结果示例：
 
 ```plain
 Initialization result:
