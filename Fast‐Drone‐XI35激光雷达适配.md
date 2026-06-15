@@ -183,7 +183,12 @@ Homogeneous Transformation Matrix from LiDAR to IMU:
 <arg name="cloud_topic" value="/fast_lio/cloud_registered"/>
 ```
 
-
-
-
-
+# 启动
+单独启动激光里程计：
+```plain
+sh shfiles/rspx4_lio.sh
+```
+tmux一键启动完整上下游算法：
+```plain
+sh tmux-ctrl-plane-lidar.sh
+```
