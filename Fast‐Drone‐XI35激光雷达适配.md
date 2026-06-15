@@ -21,32 +21,33 @@ cmake .. && make -j
 sudo make install
 ```
 
-2. livox_ros_driver2为livox系列的ros支持功能包，考虑到可能会对其源码进行修改，将其放到主工程的realflight_modules/目录下，原始livox_ros_driver2借助其目录下build.sh完成编译，直接使用catkin_make会报错，为了方便使用catkin_make完成所有功能包编译，修改livox_ros_driver2的编译逻辑： 
+2. livox_ros_driver2为livox系列的ros支持功能包，考虑到可能会对其源码进行修改，将其放到主工程的realflight_modules/目录下，原始livox_ros_driver2借助其目录下build.sh完成编译，直接使用catkin_make会报错，为了方便使用catkin_make完成所有功能包编译，修改livox_ros_driver2的编译逻辑：
 
-a. 创建package.xml符号链接
+    a. 创建package.xml符号链接
 
-```plain
-cd /root/Fast-Drone-XI35/src/realflight_modules/livox_ros_driver2
-ln -sf package_ROS1.xml package.xml
-```
+    ```plain
+    cd /root/Fast-Drone-XI35/src/realflight_modules/livox_ros_driver2
+    ln -sf package_ROS1.xml package.xml
+    ```
 
-b. 修改CMakeLists.txt添加默认值，在CMakeLists.txt开头添加默认ROS版本设置
+    b. 修改CMakeLists.txt添加默认值，在CMakeLists.txt开头添加默认ROS版本设置
 
-```plain
-if(NOT DEFINED ROS_EDITION)
-    set(ROS_EDITION "ROS1" CACHE STRING "ROS edition: ROS1 or ROS2")
-    message(STATUS "ROS_EDITION not specified, defaulting to ROS1")
-endif()
-```
+    ```plain
+    if(NOT DEFINED ROS_EDITION)
+        set(ROS_EDITION "ROS1" CACHE STRING "ROS edition: ROS1 or ROS2")
+        message(STATUS "ROS_EDITION not specified, defaulting to ROS1")
+    endif()
+    ```
 
-c. 完成上述操作即可在/Fast-Drone-XI35下直接使用catkin_make
+    c. 完成上述操作即可在/Fast-Drone-XI35下直接使用catkin_make
 
-```plain
-#传递ROS_EDITION参数
-catkin_make -DROS_EDITION=ROS1
-#不传递参数，默认ros1
-catkin_make
-```
+    ```plain
+    #传递ROS_EDITION参数
+    catkin_make -DROS_EDITION=ROS1
+    #不传递参数，默认ros1
+    catkin_make
+    ```
+
 
 # fast-lio适配 
 1. 需要标定lidar与imu外参以及时间差，标定算法采用li-init，具体流程参考：[https://github.com/hku-mars/LiDAR_IMU_Init](https://github.com/hku-mars/LiDAR_IMU_Init)orin06的标定结果示例：
@@ -93,82 +94,83 @@ Homogeneous Transformation Matrix from LiDAR to IMU:
 
 1. 检查连接mid360的网卡是否支持ptp
 
-```plain
-ethtool -T eth0
-```
+    ```plain
+    ethtool -T eth0
+    ```
 
-  	如果网卡capabilities选项包括以下参数, 表明网卡支持软件时间戳：
+    如果网卡capabilities选项包括以下参数, 表明网卡支持软件时间戳：
 
-```plain
-SOF_TIMESTAMPING_SOFTWARE
-SOF_TIMESTAMPING_TX_SOFTWARE
-SOF_TIMESTAMPING_RX_SOFTWARE
-```
+    ```plain
+    SOF_TIMESTAMPING_SOFTWARE
+    SOF_TIMESTAMPING_TX_SOFTWARE
+    SOF_TIMESTAMPING_RX_SOFTWARE
+    ```
 
-如果网卡capabilities选项包括以下参数, 表明网卡支持硬件时间戳：
+    如果网卡capabilities选项包括以下参数, 表明网卡支持硬件时间戳：
 
-```plain
-SOF_TIMESTAMPING_RAW_HARDWARE
-SOF_TIMESTAMPING_TX_HARDWARE
-SOF_TIMESTAMPING_RX_HARDWARE
-```
+    ```plain
+    SOF_TIMESTAMPING_RAW_HARDWARE
+    SOF_TIMESTAMPING_TX_HARDWARE
+    SOF_TIMESTAMPING_RX_HARDWARE
+    ```
 
-硬件时间戳同步精度能达到us甚至ns级，软件时间戳同步进度在ms级，orin板上的网卡eth0只支持软件时间戳。
+    硬件时间戳同步精度能达到us甚至ns级，软件时间戳同步进度在ms级，orin板上的网卡eth0只支持软件时间戳。
 
 2. 配置网卡eth0为ptp主时钟（软件时间戳）安装linuxptp：
 
-```plain
-git clone http://git.code.sf.net/p/linuxptp/code linuxptp && \
-cd linuxptp && \
-make && \
-make install
-```
+    ```plain
+    git clone http://git.code.sf.net/p/linuxptp/code linuxptp && \
+    cd linuxptp && \
+    make && \
+    make install
+    ```
 
-在网卡eth0上运行ptp（eth0需要连接上mid360，否则会显示eth0 网卡的物理链路已断开）：
+    在网卡eth0上运行ptp（eth0需要连接上mid360，否则会显示eth0 网卡的物理链路已断开）：
 
-```plain
-ptp4l -i eth0 -S -m -l 6
-```
+    ```plain
+    ptp4l -i eth0 -S -m -l 6
+    ```
 
-成功运行后终端日志打印如下：
+    成功运行后终端日志打印如下：
 
-```plain
-ptp4l[6950.986]: port 1 (eth0): INITIALIZING to LISTENING on INIT_COMPLETE
-ptp4l[6950.987]: port 0 (/var/run/ptp/ptp4l): INITIALIZING to LISTENING on INIT_COMPLETE
-ptp4l[6950.987]: port 0 (/var/run/ptp/ptp4lro): INITIALIZING to LISTENING on INIT_COMPLETE
-ptp4l[6958.580]: port 1 (eth0): LISTENING to MASTER on ANNOUNCE_RECEIPT_TIMEOUT_EXPIRES
-ptp4l[6958.580]: selected local clock 3c6d66.fffe.0d75d2 as best master
-ptp4l[6958.580]: port 1 (eth0): assuming the grand master role
-```
+    ```plain
+    ptp4l[6950.986]: port 1 (eth0): INITIALIZING to LISTENING on INIT_COMPLETE
+    ptp4l[6950.987]: port 0 (/var/run/ptp/ptp4l): INITIALIZING to LISTENING on INIT_COMPLETE
+    ptp4l[6950.987]: port 0 (/var/run/ptp/ptp4lro): INITIALIZING to LISTENING on INIT_COMPLETE
+    ptp4l[6958.580]: port 1 (eth0): LISTENING to MASTER on ANNOUNCE_RECEIPT_TIMEOUT_EXPIRES
+    ptp4l[6958.580]: selected local clock 3c6d66.fffe.0d75d2 as best master
+    ptp4l[6958.580]: port 1 (eth0): assuming the grand master role
+    ```
 
-检验是否有ptp报文发出：
+    检验是否有ptp报文发出：
 
-```plain
-tcpdump -i eth0 -nn udp port 319 or udp port 320
-```
+    ```plain
+    tcpdump -i eth0 -nn udp port 319 or udp port 320
+    ```
 
 3. 运行roslaunch livox_ros_driver2 msg_MID360.launch，抓取点云原始数据包，查看time_type字段是否为1（1 表示lidar时间同步配置为ptp模式）
 
-```plain
-# 使用tcpdump抓包并保存（运行一段时间后中断即可，抓取的数据保存为mid360_raw.pcap）
-tcpdump -i eth0 -nn udp port 56300 -w mid360_raw.pcap
-# 解析mid360_raw.pcap
-tshark -r mid360_raw.pcap -T fields \
-  -e frame.number \
-  -e udp.srcport \
-  -e udp.dstport \
-  -e frame.time_relative \
-  -e data | \
-  awk '{
-    if(length($5)>=72) {
-      time_type = substr($5, 21, 2);
-      printf("包号:%s 源端口:%s 目的端口:%s 相对时间:%s time_type:%s\n", 
-             $1, $2, $3, $4, time_type);
-    }
-  }'
-```
+    ```plain
+    # 使用tcpdump抓包并保存（运行一段时间后中断即可，抓取的数据保存为mid360_raw.pcap）
+    tcpdump -i eth0 -nn udp port 56300 -w mid360_raw.pcap
+    # 解析mid360_raw.pcap
+    tshark -r mid360_raw.pcap -T fields \
+      -e frame.number \
+      -e udp.srcport \
+      -e udp.dstport \
+      -e frame.time_relative \
+      -e data | \
+      awk '{
+        if(length($5)>=72) {
+          time_type = substr($5, 21, 2);
+          printf("包号:%s 源端口:%s 目的端口:%s 相对时间:%s time_type:%s\n", 
+                 $1, $2, $3, $4, time_type);
+        }
+      }'
+    ```
 
-如果打印显示time_type为01，说明ptp配置成功。
+    如果打印显示time_type为01，说明ptp配置成功。
+
 
 # ego-planner适配 
 只需将建立局部栅格地图的数据源由原来的深度图改为激光点云即可。
