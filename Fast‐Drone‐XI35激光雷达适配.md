@@ -37,7 +37,7 @@ catkin_make
 # fast-lio适配
 1. 需要标定lidar与imu外参以及时间差，标定算法采用li-init，具体流程参考：https://github.com/hku-mars/LiDAR_IMU_Init
 orin06的标定结果示例：
-`
+```shell
 Initialization result:
 Rotation LiDAR to IMU (degree)     = -2.966341 21.525501 -2.426220
 Translation LiDAR to IMU (meter)   =  0.078901 -0.027025  0.059571
@@ -66,7 +66,7 @@ Homogeneous Transformation Matrix from LiDAR to IMU:
 -0.051925  0.998417  0.021612 -0.017996
 -0.348334 -0.038389  0.936584  0.057616
  0.000000  0.000000  0.000000  1.000000
-`
+```
 2. 创建适配xi35的config/xi35.yaml和launch/mapping_xi35.launch，并将标定好的外参以及时间差写进config里。
 3. fast-lio输出里程计的世界系是第一帧IMU系，实际工程要求世界系为水平坐标系，即世界系z轴与重力平行，因此需要修改源码调整其里程计的世界系，方法：利用fast-lio输出的重力向量，计算出第一帧IMU系到水平系的旋转，然后将里程计输出转换到水平系。具体修改见程序。
 4. fast-lio输出里程计的时间戳是一帧点云的尾点时间戳，并且是基于lidar时间源的，需要将其转换到imu时间源（后续kf融合是基于imu时间源的），具体修改见程序。
@@ -138,8 +138,8 @@ tshark -r mid360_raw.pcap -T fields \
 # ego-planner适配
 只需将建立局部栅格地图的数据源由原来的深度图改为激光点云即可。
 复制single_run_in_exp.launch为single_run_in_exp_lio.launch，修改camera_pose_topic和depth_topic为nouse，cloud_topic修改为/fast_lio/cloud_registered。
-`
+```shell
 <arg name="camera_pose_topic" value="nouse"/>
 <arg name="depth_topic" value="nouse"/>
 <arg name="cloud_topic" value="/fast_lio/cloud_registered"/>
-`
+```
